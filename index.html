@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Agenda — Il tuo calendario</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c2e;--panel2:#1b263b;--text:#f4f6fb;--muted:#9ba8bd;--line:#29364d;--accent:#8b9cff;--accent2:#b3bcff;--today:#273b65;--danger:#ff7777;--green:#73d6b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17233d 0,#0b1020 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:22px 18px 100px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#a8b4ff,#6577e8);display:grid;place-items:center;color:#111a35;font-weight:900;font-size:20px;box-shadow:0 8px 25px #6678e855}
+h1{font-size:23px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.header-actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;font-weight:650}.btn.primary{background:var(--accent);border-color:var(--accent);color:#10162c}.btn.icon{width:40px;padding:0;font-size:20px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.monthnav{display:flex;align-items:center;gap:10px}.monthnav h2{font-size:22px;min-width:190px;margin:0;text-transform:capitalize;letter-spacing:-.5px}.navbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:20px}
+.controls{display:flex;gap:8px;align-items:center}.select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:16px}
+.card{background:#121a2bdc;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 14px 40px #0002}
+.calendar{padding:14px}.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekdays div{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:8px 0}
+.day{min-height:94px;border:1px solid transparent;border-radius:12px;background:#172238;padding:8px 7px;text-align:left;color:var(--text);position:relative;overflow:hidden}
+.day:hover{border-color:#6578bd}.day.out{opacity:.35}.day.today{background:var(--today);border-color:#6e83d5}.day.selected{outline:2px solid var(--accent);outline-offset:-2px}
+.num{font-size:13px;font-weight:750}.dots{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}.dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}.event-mini{font-size:10px;line-height:1.25;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe1ff}
+.side{padding:17px}.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.side h3{margin:0;font-size:16px}.date-label{color:var(--muted);font-size:12px;margin-top:4px}
+.eventlist{display:flex;flex-direction:column;gap:9px}.event{display:flex;gap:10px;padding:11px;background:var(--panel2);border-radius:12px;border:1px solid #29364d}
+.stripe{width:4px;border-radius:5px;flex:none;background:var(--accent)}.eventmain{min-width:0;flex:1}.eventtitle{font-weight:700;font-size:13px;overflow-wrap:anywhere}.eventmeta{font-size:11px;color:var(--muted);margin-top:4px}.eventdesc{font-size:12px;color:#c3ccdc;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.eventactions{display:flex;gap:5px}.tiny{border:0;background:transparent;color:var(--muted);padding:3px 5px;font-size:15px}.empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 12px;line-height:1.5}
+.footer-note{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.5}
+.search{width:100%;margin-bottom:13px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:11px;color:var(--text);outline:none}
+.overlay{position:fixed;inset:0;background:#050914bb;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.overlay.open{display:flex}
+.modal{width:min(460px,100%);background:#151f33;border:1px solid #34425e;border-radius:20px;padding:20px;box-shadow:0 25px 80px #0009;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 16px;font-size:19px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field textarea,.field select{background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);width:100%;outline:none}.field textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:18px}.modal-actions .right{display:flex;gap:8px}
+@media(max-width:760px){.app{padding:17px 12px 90px}.layout{grid-template-columns:1fr}.day{min-height:72px;padding:6px 4px}.event-mini{display:none}.dots{margin-top:8px}.monthnav h2{font-size:19px;min-width:160px}.controls{width:100%;justify-content:space-between}.header-actions .btn:not(.primary){display:none}.side{min-height:170px}}
+@media(max-width:390px){.day{min-height:59px}.weekdays div{font-size:10px}.calendar{padding:8px}.days{gap:3px}.day{border-radius:9px}.monthnav h2{min-width:140px;font-size:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">A</div><div><h1>Agenda</h1><div class="sub">Tutto quello che devi fare, in ordine.</div></div></div>
+ <div class="header-actions"><button class="btn" id="todayBtn">Oggi</button><button class="btn primary" id="addBtn">＋ Nuovo impegno</button></div>
+</header>
+<div class="toolbar">
+ <div class="monthnav"><button class="navbtn" id="prev">‹</button><h2 id="monthTitle"></h2><button class="navbtn" id="next">›</button></div>
+ <div class="controls"><select class="select" id="yearSelect" aria-label="Anno"></select><button class="btn" id="addBtn2">＋ Aggiungi</button></div>
+</div>
+<div class="layout">
+ <section class="card calendar"><div class="weekdays"><div>LUN</div><div>MAR</div><div>MER</div><div>GIO</div><div>VEN</div><div>SAB</div><div>DOM</div></div><div class="days" id="days"></div></section>
+ <aside class="card side">
+  <div class="sidehead"><div><h3 id="selectedTitle">Impegni</h3><div class="date-label" id="selectedDate"></div></div><button class="btn icon" id="addDay" aria-label="Aggiungi">＋</button></div>
+  <input class="search" id="search" placeholder="Cerca un impegno…">
+  <div class="eventlist" id="eventList"></div>
+  <div class="footer-note">I tuoi impegni vengono salvati su questo dispositivo. Puoi usare il calendario per qualsiasi anno.</div>
+ </aside>
+</div>
+</div>
+<div class="overlay" id="overlay">
+ <form class="modal" id="eventForm">
+  <h3 id="modalTitle">Nuovo impegno</h3>
+  <input type="hidden" id="eventId">
+  <div class="field"><label for="title">TITOLO *</label><input id="title" required maxlength="90" placeholder="Es. Allenamento, visita, compiti…"></div>
+  <div class="row"><div class="field"><label for="date">DATA *</label><input id="date" type="date" required></div><div class="field"><label for="time">ORA</label><input id="time" type="time"></div></div>
+  <div class="row"><div class="field"><label for="end">FINE (facoltativa)</label><input id="end" type="time"></div><div class="field"><label for="category">CATEGORIA</label><select id="category"><option>Personale</option><option>Scuola</option><option>Sport</option><option>Famiglia</option><option>Altro</option></select></div></div>
+  <div class="row"><div class="field"><label for="repeat">RIPETIZIONE</label><select id="repeat"><option value="none">Non si ripete</option><option value="daily">Ogni giorno</option><option value="weekly">Ogni settimana</option><option value="monthly">Ogni mese</option><option value="yearly">Ogni anno</option></select></div><div class="field"><label for="until">RIPETI FINO AL (facoltativo)</label><input id="until" type="date"></div></div>
+  <div class="field"><label for="notes">NOTE</label><textarea id="notes" maxlength="500" placeholder="Dettagli, luogo, cose da ricordare…"></textarea></div>
+  <div class="modal-actions"><button type="button" class="btn" id="cancel">Annulla</button><div class="right"><button type="button" class="btn" id="delete" style="display:none;color:#ff9999">Elimina</button><button class="btn primary" type="submit">Salva</button></div></div>
+ </form>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();let view=new Date(today.getFullYear(),today.getMonth(),1), selected=iso(today), events=load();
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function load(){try{return JSON.parse(localStorage.getItem('agenda_events_v1')||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem('agenda_events_v1',JSON.stringify(events))}
+const colors={Personale:'#8b9cff',Scuola:'#f2bd69',Sport:'#72d6b1',Famiglia:'#e99bc5',Altro:'#a9b5c8'};
+function occursOn(e,key){
+ const d=new Date(key+'T12:00:00'), base=new Date(e.date+'T12:00:00');
+ if(key<e.date || (e.until && key>e.until)) return false;
+ const rule=e.repeat||'none';
+ if(rule==='none') return key===e.date;
+ if(rule==='daily') return true;
+ if(rule==='weekly') return Math.round((d-base)/86400000)%7===0;
+ if(rule==='monthly') return d.getDate()===base.getDate();
+ if(rule==='yearly') return d.getDate()===base.getDate() && d.getMonth()===base.getMonth();
+ return false;
+}
+function forDay(key){return events.filter(e=>occursOn(e,key)).sort(sortEvents)}
+function sortEvents(a,b){return (a.time||'99:99').localeCompare(b.time||'99:99')}
+function render(){
+ $('monthTitle').textContent=view.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ const ys=$('yearSelect');if(![...ys.options].some(o=>+o.value===view.getFullYear())){ys.innerHTML='';for(let y=1900;y<=2100;y++){let o=document.createElement('option');o.value=y;o.textContent=y;ys.append(o)}}ys.value=view.getFullYear();
+ const first=new Date(view.getFullYear(),view.getMonth(),1), start=(first.getDay()+6)%7, count=Math.ceil((start+new Date(view.getFullYear(),view.getMonth()+1,0).getDate())/7)*7;
+ $('days').innerHTML='';
+ for(let i=0;i<count;i++){let d=new Date(view.getFullYear(),view.getMonth(),i-start+1), key=iso(d), dayEvents=forDay(key);
+ let b=document.createElement('button');b.className='day'+(d.getMonth()!==view.getMonth()?' out':'')+(key===iso(today)?' today':'')+(key===selected?' selected':'');b.innerHTML=`<span class="num">${d.getDate()}</span>`;
+ if(dayEvents.length){let dots=document.createElement('div');dots.className='dots';dayEvents.slice(0,4).forEach(e=>{let dot=document.createElement('i');dot.className='dot';dot.style.background=colors[e.category]||colors.Altro;dots.append(dot)});b.append(dots);if(dayEvents.length>4){let more=document.createElement('div');more.className='event-mini';more.textContent=`+${dayEvents.length-4}`;b.append(more)}}
+ b.addEventListener('click',()=>{selected=key;if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);render()});$('days').append(b)}
+ renderList();
+}
+function renderList(){
+ let d=new Date(selected+'T12:00:00');$('selectedTitle').textContent='Impegni del giorno';$('selectedDate').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ let q=$('search').value.trim().toLowerCase(), list=events.filter(e=>(occursOn(e,selected)||q)&&(!q||`${e.title} ${e.notes||''} ${e.category}`.toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date)||sortEvents(a,b));
+ if(!q) list=forDay(selected);
+ $('eventList').innerHTML='';
+ if(!list.length){$('eventList').innerHTML=`<div class="empty">${q?'Nessun risultato.':'Nessun impegno per questa data.<br>Premi ＋ per aggiungerne uno.'}</div>`;return}
+ list.forEach(e=>{let el=document.createElement('div');el.className='event';let stripe=document.createElement('div');stripe.className='stripe';stripe.style.background=colors[e.category]||colors.Altro;let main=document.createElement('div');main.className='eventmain';let title=document.createElement('div');title.className='eventtitle';title.textContent=e.title;let repeatLabel=({daily:' · ogni giorno',weekly:' · ogni settimana',monthly:' · ogni mese',yearly:' · ogni anno'})[e.repeat]||'';let meta=document.createElement('div');meta.className='eventmeta';meta.textContent=`${new Date((q?e.date:selected)+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'})} · ${e.time||'Orario non indicato'}${e.end?' – '+e.end:''} · ${e.category}${repeatLabel}`;main.append(title,meta);if(e.notes){let note=document.createElement('div');note.className='eventdesc';note.textContent=e.notes;main.append(note)}let actions=document.createElement('div');actions.className='eventactions';let edit=document.createElement('button');edit.className='tiny';edit.textContent='✎';edit.title='Modifica serie';edit.onclick=()=>openForm(e);actions.append(edit);el.append(stripe,main,actions);$('eventList').append(el)});
+}
+function openForm(e=null,date=selected){$('eventForm').reset();$('eventId').value=e?.id||'';$('title').value=e?.title||'';$('date').value=e?.date||date;$('time').value=e?.time||'';$('end').value=e?.end||'';$('category').value=e?.category||'Personale';$('repeat').value=e?.repeat||'none';$('until').value=e?.until||'';$('notes').value=e?.notes||'';$('modalTitle').textContent=e?'Modifica impegno':'Nuovo impegno';$('delete').style.display=e?'block':'none';$('overlay').classList.add('open');$('title').focus()}
+function closeForm(){$('overlay').classList.remove('open')}
+function add(){openForm(null,selected)}
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('todayBtn').onclick=()=>{view=new Date(today.getFullYear(),today.getMonth(),1);selected=iso(today);render()};
+$('yearSelect').onchange=()=>{view=new Date(+$('yearSelect').value,view.getMonth(),1);render()};
+$('addBtn').onclick=$('addBtn2').onclick=$('addDay').onclick=add;
+$('cancel').onclick=closeForm;$('overlay').onclick=e=>{if(e.target===$('overlay'))closeForm()};
+$('search').oninput=renderList;
+$('eventForm').onsubmit=e=>{e.preventDefault();let id=$('eventId').value||String(Date.now());let item={id,title:$('title').value.trim(),date:$('date').value,time:$('time').value,end:$('end').value,category:$('category').value,repeat:$('repeat').value,until:$('until').value,notes:$('notes').value.trim()};if(!item.title||!item.date)return;if(item.until&&item.until<item.date){alert('La data di fine ripetizione deve essere successiva alla data iniziale.');return}let i=events.findIndex(x=>x.id===id);if(i>=0)events[i]=item;else events.push(item);persist();selected=item.date;view=new Date(item.date+'T12:00:00');view.setDate(1);closeForm();render()};
+$('delete').onclick=()=>{let id=$('eventId').value;if(id&&confirm('Vuoi eliminare questo impegno e tutte le sue ripetizioni?')){events=events.filter(e=>e.id!==id);persist();closeForm();render()}};
+render();
+</script>
