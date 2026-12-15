@@ -1,15 +1,21 @@
 {
-  "name": "Agenda — Il tuo calendario",
+  "name": "Agenda",
   "short_name": "Agenda",
-  "description": "Calendario personale con appuntamenti e impegni ricorrenti.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#101522",
-  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#536dfe",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
